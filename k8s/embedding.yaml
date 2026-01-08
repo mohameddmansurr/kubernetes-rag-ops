@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-embedding
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rag-embedding
+  template:
+    metadata:
+      labels:
+        app: rag-embedding
+    spec:
+      containers:
+      - name: api
+        image: rag-embedding-v5:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "2000m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rag-embedding
+spec:
+  selector:
+    app: rag-embedding
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: LoadBalancer
